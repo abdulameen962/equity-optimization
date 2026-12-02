@@ -8,7 +8,6 @@ from pypdf import PdfWriter, PdfReader
 
 from src.generate_chapters import generate_chapters_pdf
 from generate_thesis_docx import generate_complete_thesis_docx
-from shrink_thesis_pdf import shrink_pdf_formula_safe
 
 def export_docx_to_pdf(docx_path, output_pdf_path):
     """
@@ -50,12 +49,12 @@ def int_to_roman(n):
         i += 1
     return roman_num
 
-def add_page_number_overlay(pdf_path, front_matter_pages=11):
+def add_page_number_overlay(pdf_path, front_matter_pages=14):
     """
     Stamps bottom-centered page numbers:
     - Page 1 (Title page): No page number.
-    - Pages 2 to 11 (Front Matter): Lowercase Roman numerals (ii through xi).
-    - Pages 12 onwards (Chapter 1 onwards): Arabic numerals starting at 1 (1, 2, 3...).
+    - Pages 2 to 14 (Front Matter): Lowercase Roman numerals (ii through xiv).
+    - Pages 15 onwards (Chapter 1 onwards): Arabic numerals starting at 1 (1, 2, 3...).
     """
     reader = PdfReader(pdf_path)
     writer = PdfWriter()
@@ -87,7 +86,7 @@ def add_page_number_overlay(pdf_path, front_matter_pages=11):
         
     with open(pdf_path, 'wb') as f_out:
         writer.write(f_out)
-    print(f"[OK] Successfully stamped academic page numbers on all {total_pages} pages (Roman ii-xii, Arabic 1-{total_pages - front_matter_pages}).")
+    print(f"[OK] Successfully stamped academic page numbers on all {total_pages} pages (Roman ii-xiv, Arabic 1-{total_pages - front_matter_pages}).")
 
 
 def compile_complete_thesis_from_docx():
@@ -95,7 +94,7 @@ def compile_complete_thesis_from_docx():
     1. Generates unified DOCX with Chapters 1-5 + References.
     2. Exports the complete unified DOCX directly to PDF using Microsoft Word COM,
        retaining 100% native Word layout, vector formulas, and clean, succinct tables.
-    3. Stamps bottom-centered academic page numbers (Roman ii-xii, Arabic 13-N).
+    3. Stamps bottom-centered academic page numbers (Roman ii-xiv, Arabic 15-N).
     4. Also updates the standalone Chapters 4 & 5 auxiliary PDF.
     """
     full_docx_path = "Abdulameen_Complete_Thesis_Chapters_1_5.docx"
@@ -119,25 +118,13 @@ def compile_complete_thesis_from_docx():
         generate_chapters_pdf(ch4_5_pdf_path)
     except Exception as e:
         print(f"Note: auxiliary Chapters 4-5 PDF generation: {e}")
-    
-    # 4. Generate Formula-Safe Compressed PDF (< 600 KB)
-    print("--- 4/4: Generating Formula-Safe Compressed PDF Edition (< 600 KB) ---")
-    shrink_output_pdf = "Abdulameen_Complete_Thesis_Chapters_1_5_under_600kb.pdf"
-    try:
-        shrink_pdf_formula_safe(
-            input_pdf_path=output_pdf_path,
-            output_pdf_path=shrink_output_pdf
-        )
-    except Exception as e:
-        print(f"Note: PDF compression: {e}")
 
     reader = PdfReader(output_pdf_path)
     total_pages = len(reader.pages)
     print(f"\n========================================================")
     print(f"SUCCESS: Complete Thesis PDF compiled from Word DOCX!")
-    print(f"Full Document     : {output_pdf_path}")
-    print(f"Compressed Edition: {shrink_output_pdf}")
-    print(f"Total Pages       : {total_pages}")
+    print(f"Full Document : {output_pdf_path}")
+    print(f"Total Pages   : {total_pages}")
     print(f"========================================================")
 
 if __name__ == '__main__':

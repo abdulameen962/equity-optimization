@@ -4,7 +4,6 @@ sys.path.insert(0, '.')
 
 import numpy as np
 import pandas as pd
-from sklearn.preprocessing import MinMaxScaler
 from src.data_processing import load_and_preprocess_data, clean_stock_name
 
 # Try importing ta library, else fall back to explicit numpy/pandas implementations

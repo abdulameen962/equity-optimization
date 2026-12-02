@@ -71,7 +71,6 @@ def run_pipeline():
     print(f" SUCCESS: Complete Pipeline Execution Finished in {elapsed/60:.2f} minutes!")
     print(" Final Thesis DOCX   : Abdulameen_Complete_Thesis_Chapters_1_5.docx")
     print(" Final Thesis PDF    : Abdulameen_Complete_Thesis_Chapters_1_5.pdf")
-    print(" Compressed (<600KB) : Abdulameen_Complete_Thesis_Chapters_1_5_under_600kb.pdf")
     print("==================================================================")
 
 if __name__ == '__main__':

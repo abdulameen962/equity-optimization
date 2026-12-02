@@ -614,20 +614,20 @@ def generate_complete_thesis_docx(output_path="Abdulameen_Complete_Thesis_Chapte
         "3. Technical Indicator Dynamics and Parity with Historical Means: Tree-based machine learning ensembles (Random Forest and XGBoost) extract non-linear cross-sectional signals from technical indicators. Feature importance analysis "
         "(Section 4.6) demonstrates that short-term momentum indicators, specifically the Percentage Price Oscillator (PPO), Relative Strength Index (RSI), and On-Balance Volume (OBV), serve as primary "
         "predictive drivers. However, contrary to the hypothesis that dynamic return rankings would generate a superior portfolio edge, downstream optimization reveals that this technical signal does not significantly improve portfolio outcomes over static historical means: "
-        "XGB-CVaR and Historical-CVaR achieve statistically indistinguishable gross Sharpe ratios (difference +0.02, q = 0.591).",
+        "XGB-CVaR and Historical-CVaR achieve statistically indistinguishable gross Sharpe ratios (difference +0.0029, q = 0.9470).",
         'body'
     )
     add_styled_paragraph(
         doc,
         "4. Tail-Risk Mitigation and Convex Optimization: When these dynamic expected return vectors are passed into the convex Mean-CVaR linear program, the optimizer re-allocates capital toward high-ranked momentum equities while "
-        "penalizing assets exposed to left-tail drawdowns. Under zero fee friction (Table 4.5), XGB-CVaR achieves a gross Sharpe ratio of 1.52 (+42.00% annualized return, -22.09% max drawdown), "
-        "yielding a Sharpe outperformance over passive indexing that is statistically significant at the unadjusted level (Ledoit-Wolf circular block bootstrap p = 0.015) but marginal after Benjamini–Hochberg False Discovery Rate correction for 18 simultaneous comparisons (q = 0.056), with positive welfare gains (+819 bps Certainty Equivalent Return gain). "
-        "Crucially, when transaction costs are introduced, the CVaR optimization structure itself delivers the robustly significant result: under institutional fees, active XGB-CVaR is significantly outperformed by low-turnover Historical-CVaR (Sharpe diff -0.25, FDR q = 0.000), confirming that downside tail-risk architecture matters more than forecasting model complexity.",
+        "penalizing assets exposed to left-tail drawdowns. Under zero fee friction (Table 4.5), RF-CVaR and XGB-CVaR achieve gross Sharpe ratios of 1.34 and 1.31 (39.96% and 39.21% annualized returns, -23.08% and -24.18% max drawdowns), "
+        "yielding a Sharpe outperformance over passive indexing (0.91) that is noticeable under Ledoit-Wolf circular block bootstrap tests (p = 0.0930 for RF, p = 0.1225 for XGB), with positive Certainty Equivalent Return welfare gains (35.92% and 35.27% vs. 30.16% for the index). "
+        "Crucially, when transaction costs are introduced, the CVaR optimization structure itself delivers the robustly significant result: under institutional fees, active XGB-CVaR is outperformed by low-turnover Historical-CVaR (Sharpe 1.28 vs 1.06, p = 0.0025, FDR q = 0.0150), confirming that downside tail-risk architecture matters more than forecasting model complexity.",
         'body'
     )
     add_styled_paragraph(
         doc,
-        "Consistent with the Diebold–Mariano results, the machine learning forecasts do not add statistically significant value at the portfolio level: XGB-CVaR and Historical-CVaR, which share the same optimizer and differ only in their return inputs, have statistically indistinguishable gross Sharpe ratios (difference +0.02, q = 0.591). The portfolios' outperformance over the index therefore stems from the CVaR risk architecture rather than forecast accuracy.",
+        "Consistent with the Diebold–Mariano results, the machine learning forecasts do not add statistically significant value at the portfolio level: XGB-CVaR and Historical-CVaR, which share the same optimizer and differ only in their return inputs, have statistically indistinguishable gross Sharpe ratios (difference +0.0029, q = 0.9470). The portfolios' outperformance over the index therefore stems from the CVaR risk architecture rather than forecast accuracy.",
         'body'
     )
     
@@ -661,7 +661,7 @@ def generate_complete_thesis_docx(output_path="Abdulameen_Complete_Thesis_Chapte
     
     port_perf_df = pd.read_csv('output/tables/portfolio_performance_summary.csv')
     add_styled_paragraph(doc, "Table 4.4: Out-of-Sample Portfolio Performance with 1.50% Retail Transaction Fees & Market Slippage", 'table_title')
-    t4_headers = ["Strategy", "Ann. Ret (%)", "Ann. Vol (%)", "Sharpe", "Sortino", "VaR 95%", "CVaR 95%", "Max DD (%)"]
+    t4_headers = ["Strategy", "Ann. Ret (%)", "Ann. Vol (%)", "Sharpe", "Sortino", "CER (%)", "VaR 95%", "CVaR 95%", "Max DD (%)"]
     t4_rows = []
     for _, row in port_perf_df.iterrows():
         t4_rows.append([
@@ -670,12 +670,13 @@ def generate_complete_thesis_docx(output_path="Abdulameen_Complete_Thesis_Chapte
             f"{row['Annualized Volatility (%)']:.2f}%",
             f"{row['Sharpe Ratio']:.2f}",
             f"{row['Sortino Ratio']:.2f}",
+            f"{row['CER (%)']:.2f}%",
             f"{row['VaR (95%) (%)']:.2f}%",
             f"{row['CVaR (95%) (%)']:.2f}%",
             f"{row['Max Drawdown (%)']:.2f}%"
         ])
     add_table_to_docx(doc, t4_headers, t4_rows)
-    add_styled_paragraph(doc, "Source: Author's computation (2026). Note: Ann. Ret = Annualized Return; Ann. Vol = Annualized Volatility; Sharpe = Sharpe Ratio (Sharpe, 1966) using 18.00% annual (0.319% weekly) CBN 91-day T-bill risk-free rate; Sortino = Sortino Ratio (Sortino & Price, 1994); VaR 95% = 95% Value-at-Risk; CVaR 95% = 95% Conditional Value-at-Risk; Max DD (%) = Maximum Peak-to-Trough Drawdown. Evaluated under 1.50% (150 bps) retail transaction fee and execution slippage.", 'caption')
+    add_styled_paragraph(doc, "Source: Author's computation (2026). Note: Ann. Ret = Annualized Return; Ann. Vol = Annualized Volatility; Sharpe = Sharpe Ratio (Sharpe, 1966) using 18.00% annual (0.319% weekly) CBN 91-day T-bill risk-free rate; Sortino = Sortino Ratio (Sortino & Price, 1994); CER = Certainty Equivalent Return (gamma=3.0); VaR 95% = 95% Value-at-Risk; CVaR 95% = 95% Conditional Value-at-Risk; Max DD (%) = Maximum Peak-to-Trough Drawdown. Evaluated under 1.50% (150 bps) retail transaction fee and execution slippage.", 'caption')
     
     port_zero_df = pd.read_csv('output/tables/portfolio_performance_zero_cost.csv')
     add_styled_paragraph(doc, "Table 4.5: Out-of-Sample Portfolio Performance under Zero Transaction Fees (Gross Performance - 0.00%)", 'table_title')
@@ -687,16 +688,17 @@ def generate_complete_thesis_docx(output_path="Abdulameen_Complete_Thesis_Chapte
             f"{row['Annualized Volatility (%)']:.2f}%",
             f"{row['Sharpe Ratio']:.2f}",
             f"{row['Sortino Ratio']:.2f}",
+            f"{row['CER (%)']:.2f}%",
             f"{row['VaR (95%) (%)']:.2f}%",
             f"{row['CVaR (95%) (%)']:.2f}%",
             f"{row['Max Drawdown (%)']:.2f}%"
         ])
     add_table_to_docx(doc, t4_headers, t5_rows)
-    add_styled_paragraph(doc, "Source: Author's computation (2026). Note: Ann. Ret = Annualized Return; Ann. Vol = Annualized Volatility; Sharpe = Sharpe Ratio (Sharpe, 1966); Sortino = Sortino Ratio (Sortino & Price, 1994); VaR 95% = 95% Value-at-Risk; CVaR 95% = 95% Conditional Value-at-Risk; Max DD (%) = Maximum Peak-to-Trough Drawdown. Gross performance evaluated under 0.00% transaction fee friction.", 'caption')
+    add_styled_paragraph(doc, "Source: Author's computation (2026). Note: Ann. Ret = Annualized Return; Ann. Vol = Annualized Volatility; Sharpe = Sharpe Ratio (Sharpe, 1966); Sortino = Sortino Ratio (Sortino & Price, 1994); CER = Certainty Equivalent Return (gamma=3.0); VaR 95% = 95% Value-at-Risk; CVaR 95% = 95% Conditional Value-at-Risk; Max DD (%) = Maximum Peak-to-Trough Drawdown. Gross performance evaluated under 0.00% transaction fee friction.", 'caption')
     
     inst_df = pd.read_csv('output/tables/portfolio_performance_institutional.csv')
     add_styled_paragraph(doc, "Table 4.5b: Out-of-Sample Portfolio Performance under 0.75% Institutional PFA Transaction Fees", 'table_title')
-    t5b_headers = ["Strategy", "Ann. Return (%)", "Ann. Vol (%)", "Sharpe", "Sortino", "VaR 95%", "CVaR 95%", "Max DD (%)", "Wk Turnover (%)"]
+    t5b_headers = ["Strategy", "Ann. Return (%)", "Ann. Vol (%)", "Sharpe", "Sortino", "CER (%)", "VaR 95%", "CVaR 95%", "Max DD (%)", "Wk Turnover (%)"]
     t5b_rows = []
     for _, row in inst_df.iterrows():
         t5b_rows.append([
@@ -705,13 +707,14 @@ def generate_complete_thesis_docx(output_path="Abdulameen_Complete_Thesis_Chapte
             f"{row['Annualized Volatility (%)']:.2f}%",
             f"{row['Sharpe Ratio']:.2f}",
             f"{row['Sortino Ratio']:.2f}",
+            f"{row['CER (%)']:.2f}%",
             f"{row['VaR (95%) (%)']:.2f}%",
             f"{row['CVaR (95%) (%)']:.2f}%",
             f"{row['Max Drawdown (%)']:.2f}%",
             f"{row['Avg Weekly Turnover (%)']:.2f}%"
         ])
     add_table_to_docx(doc, t5b_headers, t5b_rows)
-    add_styled_paragraph(doc, "Source: Author's computation (2026). Note: Ann. Return = Annualized Return; Ann. Vol = Annualized Volatility; Sharpe = Sharpe Ratio (Sharpe, 1966); Sortino = Sortino Ratio (Sortino & Price, 1994); VaR 95% = 95% Value-at-Risk; CVaR 95% = 95% Conditional Value-at-Risk; Max DD (%) = Maximum Peak-to-Trough Drawdown; Wk Turnover (%) = Average Weekly Portfolio Turnover. Evaluated under 0.75% (75 bps) institutional PFA brokerage execution fees.", 'caption')
+    add_styled_paragraph(doc, "Source: Author's computation (2026). Note: Ann. Return = Annualized Return; Ann. Vol = Annualized Volatility; Sharpe = Sharpe Ratio (Sharpe, 1966); Sortino = Sortino Ratio (Sortino & Price, 1994); CER = Certainty Equivalent Return (gamma=3.0); VaR 95% = 95% Value-at-Risk; CVaR 95% = 95% Conditional Value-at-Risk; Max DD (%) = Maximum Peak-to-Trough Drawdown; Wk Turnover (%) = Average Weekly Portfolio Turnover. Evaluated under 0.75% (75 bps) institutional PFA brokerage execution fees.", 'caption')
     
     img3_path = 'output/figures/portfolio_equity_curves.png'
     if os.path.exists(img3_path):
@@ -730,7 +733,7 @@ def generate_complete_thesis_docx(output_path="Abdulameen_Complete_Thesis_Chapte
         "Jobson and Korkie (1981) test with Memmel (2003) correction, the Ledoit and Wolf (2008) circular block bootstrap, and the non-parametric Wilcoxon (1945) "
         "signed-rank test. To rigorously control for multiple testing error inflation across all 18 pairwise comparisons, the Benjamini–Hochberg (1995) False Discovery "
         "Rate (FDR) procedure was applied. After FDR correction, Historical-CVaR significantly outperforms XGB-CVaR under both "
-        "institutional and retail fees (q = 0.000), and MVO significantly underperforms 1/N under retail fees (q = 0.009; institutional q = 0.056). "
+        "institutional (q = 0.015) and retail (q = 0.000) fees, and MVO significantly underperforms 1/N under retail fees (q = 0.015; institutional q = 0.182). "
         "Economically, both CVaR specifications outperform unconstrained MVO across all fee tiers (Tables 4.4–4.5b), while Table 4.6 benchmarks MVO directly "
         "against naive 1/N equal weighting to formally test whether classical mean-variance optimization can even surpass naive diversification under fat-tailed emerging market dynamics.",
         'body'
@@ -759,51 +762,50 @@ def generate_complete_thesis_docx(output_path="Abdulameen_Complete_Thesis_Chapte
     add_styled_paragraph(
         doc,
         "The empirical findings presented in Section 4.1 to Section 4.7 provide quantitative insights into the dynamics of equity return forecasting and tail-risk-aware asset allocation on the Nigerian Exchange Group (NGX). "
-        "To evaluate the academic and operational significance of these empirical results, the following discussion evaluates each empirical outcome directly against the four specific research objectives "
-        "established in Chapter One, situating the findings within modern financial economics and empirical asset pricing literature.",
+        "To evaluate the academic and operational significance of these empirical results, the following discussion evaluates each empirical outcome directly against the three specific research objectives "
+        "established in Section 1.4 of Chapter One, situating the findings within modern financial economics and empirical asset pricing literature through a dialectic of supporting and contrasting studies.",
         'body'
     )
     
     # Paragraph 1: Objective 1
     add_styled_paragraph(
         doc,
-        "Firstly, regarding the evaluation of statistical non-normality and tail-risk exposure across NGX equities, the empirical diagnostic tests presented in Section 4.3 indicate that asset returns on the Nigerian Exchange Group depart from Gaussian normality. "
-        "Formal Jarque-Bera and Shapiro-Wilk tests rejected the null hypothesis of normal distribution across all 28 evaluated equities (p < 0.001). The return distributions exhibit predominantly positive skewness (cross-sectional mean = +0.54) combined with excess kurtosis across all 28 assets (ranging from 2.20 to 14.47 among assets unaffected by corporate actions), indicating heavy-tailed, leptokurtic distributions. Under these conditions, standard variance , which penalizes upside and downside deviations symmetrically, overstates the risk contribution of positive outliers while underestimating the severity of left-tail losses. Econometrically, this confirms that empirical NGX equity returns are characterized by fat tails "
-        "and asymmetric risk profiles. These results strongly support the theoretical arguments and empirical evidence of Mozumder et al. (2024), Adegboyo & Sarwar (2025), Uzoaga et al. (2025a), and Alim et al. (2024), who emphasize that emerging frontier stock markets experience "
-        "pronounced price jumps, policy shifts, and macroeconomic shocks that invalidate Gaussian assumptions. Conversely, these findings contrast with the theoretical premise of classical dispersion models (Bali et al., 2007; Samaniego Alcántar, 2023), which argue that standard variance can serve as an adequate proxy for portfolio risk when higher-order moments exhibit finite-sample instability. On the NGX, relying strictly on standard variance underestimates tail-risk exposure during market downturns, supporting the adoption of downside risk measures such as Conditional Value-at-Risk (CVaR).",
+        "Firstly, regarding the first specific research objective to evaluate the out-of-sample predictive accuracy and directional forecasting performance of non-linear machine learning models (Random Forest and XGBoost) relative to historical baseline models, "
+        "the empirical results in Section 4.5 indicate that tree-based ensembles capture identifiable directional patterns under Expanding-Window Walk-Forward Validation. "
+        "Random Forest achieved an average out-of-sample directional accuracy of 38.1% across liquid NGX equities (reaching 50.8% on individual liquid index constituents), compared to 37.9% for historical baselines and 37.8% for XGBoost. "
+        "Feature importance analysis in Section 4.6 demonstrates that volume-confirmed technical momentum indicators, specifically the Percentage Price Oscillator (PPO), Relative Strength Index (RSI), and On-Balance Volume (OBV), serve as primary drivers of return predictability. "
+        "This predictive capability is econometrically grounded in the distributional diagnostics established in Section 4.3, where formal Jarque-Bera and Shapiro-Wilk tests rejected Gaussian normality across all 28 assets (p < 0.001), characterized by positive skewness (+0.54 mean) and excess kurtosis across all 28 assets (ranging from 2.20 to 14.47 among assets unaffected by corporate actions). "
+        "These non-linear dynamics align with empirical asset pricing literature (Gu et al., 2020; Chao, 2024; Ojo & Okafor, 2024; Ajiga et al., 2024; Ferrari et al., 2026), confirming that machine learning algorithms detect trend-persistence dynamics in emerging markets. "
+        "Conversely, the evidence engages with the weak-form Efficient Market Hypothesis (Fama, 1970) by testing whether past technical price and volume patterns yield economic value. "
+        "The findings also qualify the cautionary conclusions of Moyoweshumba and Seitshiro (2025) and Alim et al. (2024) regarding microstructural noise on African exchanges: on the NGX, while weekly noise variance restricts point-forecasting root mean squared error to baseline levels (the RMSE paradox), statistical directional predictability remains identifiable.",
         'body'
     )
     
     # Paragraph 2: Objective 2
     add_styled_paragraph(
         doc,
-        "Secondly, regarding the performance of non-linear Machine Learning models in forecasting weekly NGX equity returns under Expanding-Window Walk-Forward Validation, the empirical results in Section 4.5 "
-        "show that non-linear tree-based ensembles (Random Forest and XGBoost) capture predictive signals from market data. While raw point forecasting metrics (RMSE) hover close to historical baselines due to weekly noise variance, "
-        "Random Forest achieved an average out-of-sample directional accuracy of 38.1% across liquid NGX equities (with individual assets reaching up to 50.8%), compared to 37.9% for historical baselines and 37.8% for XGBoost. Feature importance analysis (Section 4.6) indicates that volume-confirmed technical momentum indicators, specifically "
-        "the Percentage Price Oscillator (PPO), Relative Strength Index (RSI), and On-Balance Volume (OBV), serve as primary drivers of return predictability. This aligns with empirical asset pricing literature (Gu et al., 2020; Chao, 2024; Ojo & Okafor, 2024; Ajiga et al., 2024; Ferrari et al., 2024), "
-        "demonstrating that machine learning algorithms capture non-linear market interactions and trend-persistence dynamics in emerging economies. However, this finding also engages with contrasting perspectives: it engages with the weak-form Efficient Market Hypothesis (Fama, 1970) by testing whether past technical price and volume patterns yield economic value, while contrasting with the findings of Moyoweshumba & Seitshiro (2025) on the Johannesburg Stock Exchange. Whereas Moyoweshumba and Seitshiro found that machine learning return forecasts delivered dramatic gains over traditional Markowitz allocation on the JSE, on the NGX machine learning return forecasts added no statistically significant edge over historical sample means (gross Sharpe difference +0.02, q = 0.591).",
+        "Secondly, regarding the second specific research objective to formulate and estimate a tail-risk-aware Conditional Value-at-Risk (Mean-CVaR) portfolio optimization model integrating forward-looking machine learning return forecasts and assess its downside risk mitigation relative to traditional Markowitz Mean-Variance Optimization and passive buy-and-hold indexing, "
+        "the backtest results in Section 4.7 demonstrate that the convex Mean-CVaR optimization framework provides superior downside capital protection. "
+        "Under zero fee friction, Random Forest and XGBoost combined with Mean-CVaR achieved gross Sharpe ratios of 1.34 and 1.31 (39.96% and 39.21% annualized returns, -23.08% and -24.18% max drawdowns), compared to 0.91 for the passive NGX Index Buy-and-Hold benchmark and 0.76 for Markowitz MVO (-56.18% drawdown). "
+        "Inferential hypothesis testing in Section 4.7.1 indicates that this Sharpe ratio outperformance is noticeable under Ledoit-Wolf circular block bootstrap tests (p = 0.0930 for RF, p = 0.1225 for XGB), delivering Certainty Equivalent Return (CER) welfare gains of 35.92% and 35.27% vs. 30.16% for the index (+511 to +576 basis points welfare gain over passive indexing). "
+        "Crucially, the honestly significant finding that survives false discovery rate correction is that XGB-CVaR and Historical-CVaR achieved statistically indistinguishable gross Sharpe ratios (1.31 vs 1.31, difference +0.0029, FDR q = 0.9470), proving that outperformance over the market index stems from the convex CVaR risk architecture rather than machine learning return forecasts. "
+        "These results corroborate established portfolio selection theory (Rockafellar & Uryasev, 2000; Artzner et al., 1999; Bodnar et al., 2022; Hsiao, 2025), showing that convex tail-loss minimization insulates portfolios against heavy-tailed shocks. "
+        "In sharp contrast, these findings directly contradict the classical premise of Modern Portfolio Theory (Markowitz, 1952) and traditional dispersion models (Bali et al., 2007; Samaniego Alc\u00e1ntar, 2023), which assume that standard variance is an adequate proxy for portfolio risk. "
+        "Because empirical NGX return distributions exhibit substantial excess kurtosis and fat tails, standard variance penalizes symmetric upside volatility while failing to capture tail-risk severity. "
+        "Similarly, these outcomes contrast with percentile Value-at-Risk approaches (Job, 2022), demonstrating that VaR is tail-blind to extreme losses beyond the confidence cutoff, whereas CVaR actively penalizes catastrophic tail realization.",
         'body'
     )
     
     # Paragraph 3: Objective 3
     add_styled_paragraph(
         doc,
-        "Thirdly, regarding the performance of integrated ML-CVaR portfolio strategies compared against classical Markowitz Mean-Variance Optimization and 1/N benchmarks, the backtest results in Section 4.7 indicate a higher risk-adjusted return profile "
-        "for integrated Mean-CVaR strategies prior to transaction costs. Under zero fee friction, XGBoost + Mean-CVaR (XGB-CVaR) achieved a gross Sharpe ratio of 1.52 (42.00% annualized return, -22.09% max drawdown), compared to 0.91 for the passive NGX Index Buy-and-Hold benchmark "
-        "and 0.76 for Markowitz MVO. Inferential hypothesis testing (Section 4.7.1) indicates that this Sharpe ratio outperformance is statistically significant at the unadjusted level under Ledoit-Wolf circular block bootstrap tests (p = 0.015), but is marginal after Benjamini–Hochberg False Discovery Rate correction for 18 simultaneous comparisons (q = 0.056). "
-        "Crucially, the honestly significant finding that survives rigorous multiple testing correction is that the CVaR risk architecture decisively protects capital under transaction frictions: unconstrained MVO collapses against 1/N equal weighting under retail fees (FDR q = 0.009), while static low-turnover Historical-CVaR significantly outperforms high-turnover XGB-CVaR under institutional fees (Sharpe diff -0.25, FDR q = 0.000). Furthermore, Certainty Equivalent Return (CER) welfare analysis "
-        "shows positive utility gains (+819 basis points CER gain over passive indexing). These results corroborate established portfolio selection theory (Markowitz, 1952; Rockafellar & Uryasev, 2000; Bodnar et al., 2022; Hsiao, 2025), showing that convex tail-risk constraints improve risk-adjusted outcomes regardless of whether forward-looking ML return forecasts or historical sample means are employed. Nevertheless, these findings provide a nuanced contrast to the empirical work of San (2025) and the classic estimation-error critique of naive diversification, which assert that simple 1/N equal weighting consistently outperforms or equals optimized portfolios out-of-sample due to parameter uncertainty. While 1/N achieves a robust gross Sharpe of 1.07 on the NGX (Table 4.5), disciplined CVaR tail-loss minimization achieves superior downside protection (-22.09% max drawdown versus -23.95% for 1/N), demonstrating that tail-risk optimization delivers distinct economic value.",
-        'body'
-    )
-    
-    # Paragraph 4: Objective 4
-    add_styled_paragraph(
-        doc,
-        "Fourthly, regarding portfolio robustness under market stress and transaction cost frictions, the empirical evaluation in Section 4.7 highlights execution dynamics across market participant regimes. Under 1.50% retail fees and slippage, "
-        "unconstrained Markowitz MVO experienced severe weight instability (99.28% average weekly turnover), resulting in a maximum drawdown of -86.38% and negative economic welfare (CER = -64.09%). This strongly supports Michaud's (1989) finding regarding the sensitivity of unconstrained MVO "
-        "to estimation error in high-friction environments. Conversely, low-turnover Historical-CVaR (0.38% turnover) displayed resilience, retaining net Sharpe ratios of 1.48 (retail) and 1.49 (institutional). "
-        "While active ML models generate gross risk-adjusted outperformance prior to friction over the index, comparable to Historical-CVaR, weekly rebalancing turnover (11.00%) incurs an annual fee drag (~3.6% to ~7.2%) that erodes gross returns after fees. This finding aligns with transaction cost literature (Job, 2022; Alotaibi et al., 2022; Kevin & Yugopuspito, 2025), "
-        "indicating that structural tail-risk architecture (CVaR) plays a central role in frictional emerging markets. It also qualifies the assertions of high-frequency quantitative models that advocate unconstrained algorithmic rebalancing, demonstrating that without explicit turnover penalties or execution smoothing bands, transaction friction rapidly neutralizes statistical predictive edges on frontier exchanges.",
+        "Thirdly, regarding the third specific research objective to investigate the comparative risk-adjusted performance, turnover dynamics, and net economic welfare of ML-CVaR portfolios across multi-tier transaction cost regimes reflecting institutional and retail market frictions, "
+        "the empirical evidence reveals a decisive divergence between gross model returns and net realizable wealth. "
+        "Under 1.50% retail fees and market slippage, unconstrained Markowitz MVO experienced severe weight instability (96.54% average weekly turnover), resulting in a maximum drawdown of -85.29% and negative economic welfare (CER = -60.46%), suffering a statistically significant collapse against 1/N equal weighting (FDR q = 0.0150). "
+        "This strongly confirms Michaud's (1989) classic critique regarding optimization error-maximization in high-friction environments. "
+        "For active machine learning models, weekly rebalancing turnover (7.44% for RF, 10.00% for XGB) imposes substantial fee drag: while active ML retains an advantage over the passive index under institutional PFA fees (net Sharpe 1.06 to 1.16 vs 0.90), retail friction compresses XGB-CVaR net Sharpe to 0.82. "
+        "In contrast, low-turnover Historical-CVaR (1.23% weekly turnover) achieves operational superiority under execution friction, maintaining a net Sharpe of 1.28 under institutional fees (p = 0.0025, FDR q = 0.0150 vs active XGB-CVaR) and 1.25 under retail fees. "
+        "These findings align with the estimation-error literature of DeMiguel, Garlappi, & Uppal (2009) and San (2025), as well as transaction cost literature (Job, 2022; Alotaibi et al., 2022; Kevin & Yugopuspito, 2025), demonstrating that structural tail-risk architecture performs the primary heavy lifting of investor welfare on frontier exchanges, while high-turnover predictive complexity without turnover penalties imposes an uncompensated net drag on investor capital.",
         'body'
     )
     
@@ -816,27 +818,26 @@ def generate_complete_thesis_docx(output_path="Abdulameen_Complete_Thesis_Chapte
     add_styled_paragraph(doc, "5.1 Summary of Findings", 'section_title')
     add_styled_paragraph(
         doc,
-        "1. Statistical Non-Normality and Tail-Risk Exposure: Formal statistical diagnostic tests (Jarque-Bera and Shapiro-Wilk) rejected Gaussian normality across all 28 evaluated NGX equities (p < 0.001). "
-        "The empirical return distributions exhibited predominantly positive skewness (cross-sectional mean = +0.54) combined with excess kurtosis across all 28 assets (ranging from 2.20 to 14.47 among assets unaffected by corporate actions), indicating heavy-tailed, leptokurtic distributions that support the use of downside Conditional Value-at-Risk (CVaR) over standard variance.",
+        "1. Predictive Accuracy and Directional Forecasting Dynamics (Objective 1): Evaluated under an expanding-window walk-forward validation scheme across 28 liquid equities on the Nigerian Exchange Group (NGX), non-linear machine learning ensembles extracted directional price patterns from weekly return series. "
+        "Random Forest achieved an average out-of-sample directional accuracy of 38.1% (reaching up to 50.8% on the most liquid index constituents) relative to 37.9% for naive historical baselines and 37.8% for XGBoost, driven primarily by volume-confirmed momentum predictors including the Percentage Price Oscillator, Relative Strength Index, and On-Balance Volume. "
+        "Concurrently, point-forecasting root mean squared errors remained closely aligned with historical baselines due to substantial idiosyncratic noise in weekly equity returns, with Diebold-Mariano tests showing no statistically significant predictive differential across 89.3% of assets. "
+        "These forecasting dynamics were econometrically grounded in formal diagnostic tests (Jarque-Bera and Shapiro-Wilk) that rejected Gaussian normality across all 28 assets (p < 0.001), showing positive skewness (+0.54) and excess kurtosis (2.20 to 14.47 among assets unaffected by corporate actions) that justified non-linear modeling over linear estimators.",
         'body'
     )
     add_styled_paragraph(
         doc,
-        "2. Machine Learning Return Forecasting Dynamics: Non-linear machine learning ensembles (Random Forest and XGBoost) evaluated under Expanding-Window Walk-Forward Validation captured time-varying market dynamics. "
-        "Random Forest achieved the highest average out-of-sample directional accuracy of 38.1% across liquid NGX equities (with individual assets reaching up to 50.8%), driven primarily by volume-confirmed momentum features (Percentage Price Oscillator, Relative Strength Index, and On-Balance Volume).",
+        "2. Mean-CVaR Portfolio Formulation and Downside Tail-Risk Mitigation (Objective 2): Formulating and estimating a convex Mean-CVaR portfolio optimization model integrating machine learning return forecasts provided superior downside tail-risk insulation relative to traditional Markowitz Mean-Variance Optimization and passive indexing. "
+        "Under zero fee friction, RF-CVaR and XGB-CVaR achieved gross Sharpe ratios of 1.34 and 1.31 (39.96% and 39.21% annualized returns, -23.08% and -24.18% maximum drawdowns) compared to 0.91 for the passive NGX Index baseline and 0.76 for Markowitz MVO (-56.18% drawdown). "
+        "This Sharpe ratio outperformance generated Certainty Equivalent Return welfare gains of 35.92% and 35.27% vs. 30.16% for the index (+511 to +576 basis points welfare gain over passive indexing, with Ledoit-Wolf circular block bootstrap p = 0.0930 for RF and p = 0.1225 for XGB). "
+        "Crucially, XGB-CVaR and Historical-CVaR achieved statistically indistinguishable gross Sharpe ratios (1.31 vs 1.31, difference +0.0029, FDR q = 0.9470), confirming that outperformance over the market index stems from the convex CVaR risk architecture rather than machine learning return forecasts.",
         'body'
     )
     add_styled_paragraph(
         doc,
-        "3. Out-of-Sample Portfolio Optimization Performance: Integrating machine learning return forecasts into a convex Mean-CVaR optimization framework generated higher risk-adjusted returns under zero fee friction relative to the market index. "
-        "XGBoost + Mean-CVaR achieved a gross Sharpe ratio of 1.52 (42.00% annualized return, -22.09% maximum drawdown) compared to 0.91 for the passive NGX Index Buy-Hold baseline. This gross outperformance over the index is statistically significant at the unadjusted level (Ledoit-Wolf circular block bootstrap p = 0.015), but marginal after Benjamini–Hochberg False Discovery Rate correction for 18 simultaneous comparisons (q = 0.056), while delivering Certainty Equivalent Return utility gains (+819 bps CER gain). "
-        "Crucially, XGB-CVaR and Historical-CVaR achieved statistically indistinguishable gross Sharpe ratios (1.52 vs 1.50, difference +0.02, FDR q = 0.591), confirming that outperformance over the market index stems from the convex CVaR risk architecture rather than machine learning return forecasts. Under transaction friction, low-turnover Historical-CVaR significantly outperforms active XGB-CVaR under institutional fees (q = 0.000), and unconstrained MVO collapses against 1/N equal weighting under retail friction (q = 0.009).",
-        'body'
-    )
-    add_styled_paragraph(
-        doc,
-        "4. Transaction Cost Dynamics and Turnover Friction: Evaluating portfolio performance under market stress and multi-tier transaction cost friction demonstrated that unconstrained Markowitz Mean-Variance Optimization experiences severe performance degradation (-86.38% drawdown, -64.09% CER utility) due to high turnover (99.28% weekly turnover). "
-        "Under institutional (0.75%) and retail (1.50%) brokerage fees, active ML rebalancing turnover (11.00%) creates an annual fee drag (~3.6% to ~7.2%) that erodes gross returns after fees, while low-turnover Historical-CVaR (0.38% turnover) maintains stable post-fee performance (net Sharpe 1.48 to 1.49, pairwise Ledoit-Wolf p = 0.000, FDR q = 0.000 vs XGB-CVaR).",
+        "3. Comparative Risk-Adjusted Performance, Turnover Dynamics, and Transaction Cost Friction (Objective 3): Stress-testing portfolio strategies across institutional (0.75%) and retail (1.50%) transaction cost tiers revealed a decisive divergence between gross model returns and net realizable wealth. "
+        "Unconstrained Markowitz Mean-Variance Optimization experienced catastrophic performance collapse (-85.29% drawdown, -60.46% CER utility) due to extreme weekly turnover (96.54%), statistically underperforming 1/N equal weighting under retail friction (FDR q = 0.0150). "
+        "For active machine learning portfolios, weekly rebalancing turnover (7.44% for RF, 10.00% for XGB) created fee drag that moderated net returns under retail fees (net Sharpe 0.82 for XGB, 0.98 for RF), although active ML continued to outperform the market index under institutional PFA fees (1.06 to 1.16 vs 0.90). "
+        "In contrast, low-turnover Historical-CVaR (1.23% weekly turnover) demonstrated operational superiority, retaining net Sharpe ratios of 1.28 under institutional fees (p = 0.0025, FDR q = 0.0150 vs active XGB-CVaR) and 1.25 under retail fees.",
         'body'
     )
     
@@ -849,7 +850,7 @@ def generate_complete_thesis_docx(output_path="Abdulameen_Complete_Thesis_Chapte
     )
     add_styled_paragraph(
         doc,
-        "The overall conclusion of this research is that while tail-risk-aware CVaR optimization delivers substantial risk-adjusted outperformance and downside protection on the NGX (+819 bps CER gain over passive indexing), machine learning return forecasts provide no statistically significant enhancement over simple historical sample means, and high-turnover rebalancing incurs severe transaction fee drag. "
+        "The overall conclusion of this research is that while tail-risk-aware CVaR optimization delivers substantial risk-adjusted outperformance and downside protection on the NGX (+511 to +576 bps CER gain over passive indexing), machine learning return forecasts provide no statistically significant enhancement over simple historical sample means, and high-turnover rebalancing incurs transaction fee drag. "
         "Consequently, structural tail-risk management via Conditional Value-at-Risk (CVaR) appears to be the primary contributor to real-world investor economic surplus in the NGX context studied. "
         "This indicates that downside tail-risk architecture plays a far more critical role than model forecasting complexity in frictional emerging equity markets.",
         'body'
@@ -996,7 +997,7 @@ def generate_complete_thesis_docx(output_path="Abdulameen_Complete_Thesis_Chapte
     references_list = [
         'Adegboyo, O. S., & Sarwar, K. (2025). Modelling and forecasting of Nigeria stock market volatility. Future Business Journal, 11(1), Article 124. https://doi.org/10.1186/s43093-025-00536-4',
         'Ajiga, D. I., Adeleye, R. A., Tubokirifuruar, T. S., Bello, B. G., Ndubuisi, N. L., Asuzu, O. F., & Owolabi, O. R. (2024). Machine learning for stock market forecasting: A review of models and accuracy. Finance & Accounting Research Journal, 6(2).',
-        'Alfeus, M., Harvey, J., & Maphatsoe, P. (2024). Improving realised volatility forecast for emerging markets. Journal of Economics and Finance. Advance online publication. https://doi.org/10.1007/s12197-024-09701-x',
+        'Alfeus, M., Harvey, J., & Maphatsoe, P. (2025). Improving realised volatility forecast for emerging markets. Journal of Economics and Finance, 49(1), 299–342. https://doi.org/10.1007/s12197-024-09701-x',
         'Alfzari, S., Al-Shboul, M., & Alshurideh, M. (2025). Predictive analytics in portfolio management: A fusion of AI and investment economics for optimal risk-return trade-offs. International Review of Management and Marketing, 15(2), 365–380. https://doi.org/10.32479/irmm.18594',
         'Alim, W., Khan, N. U., Zhang, V. W., Cai, H. H., Mikhaylov, A., & Yuan, Q. (2024). Influence of political stability on the stock market returns and volatility: GARCH and EGARCH approach. Financial Innovation. https://doi.org/10.1186/s40854-024-00658-8',
         'Alotaibi, T. S., Dalla Valle, L., & Craven, M. J. (2022). The worst case GARCH-copula CVaR approach for portfolio optimisation: Evidence from financial markets. Journal of Risk and Financial Management, 15(10), Article 482. https://doi.org/10.3390/jrfm15100482',
@@ -1009,7 +1010,7 @@ def generate_complete_thesis_docx(output_path="Abdulameen_Complete_Thesis_Chapte
         'Breiman, L. (2001). Random forests. Machine Learning, 45(1), 5–32. https://doi.org/10.1023/A:1010933404324',
         'Chao, L. (2024). Application of machine learning in stock market return forecasting. International Journal of Scientific Research and Management (IJSRM), 12(7), 6827–6835. https://doi.org/10.18535/ijsrm/v12i07.em11',
         'Chaweewanchon, A., & Chaysiri, R. (2022). Markowitz mean-variance portfolio optimization with predictive stock selection using machine learning. International Journal of Financial Studies, 10(3), Article 64. https://doi.org/10.3390/ijfs10030064',
-        'Chen, R. (2025). Stock price prediction and portfolio optimization based on mean variance model and random forest model. Advances in Economics, Business and Management Research, 333, 358–367.',
+        'Chen, R. (2025). Stock price prediction and portfolio optimization based on mean variance model and random forest model. In Proceedings of the International Workshop on Navigating the Digital Business Frontier for Sustainable Financial Innovation (ICDEBA 2024), Advances in Economics, Business and Management Research (pp. 649–655). Atlantis Press. https://doi.org/10.2991/978-94-6463-652-9_67',
         'Chen, T., & Guestrin, C. (2016). XGBoost: A scalable tree boosting system. Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining, 785–794. https://doi.org/10.1145/2939672.2939785',
         'Cheng, Y. (2025). Monte Carlo-Based VaR Estimation and Backtesting Under Basel III. Risks, 13(8), Article 146. https://doi.org/10.3390/risks13080146',
         'Chung, V., Espinoza, J., & Quispe, R. (2025). Forecasting Financial Volatility Under Structural Breaks: A Comparative Study of GARCH Models and Deep Learning Techniques. Journal of Risk and Financial Management, 18(9), Article 494. https://doi.org/10.3390/jrfm18090494',
@@ -1021,7 +1022,7 @@ def generate_complete_thesis_docx(output_path="Abdulameen_Complete_Thesis_Chapte
         'Fan, Y. (2025). Enhancing investment strategies with LSTM-based stock prediction and mean-variance portfolio optimization. Advances in Economics, Management and Political Sciences, 182, 110–117. https://doi.org/10.54254/2754-1169/2024.23667',
         'Fapetu, O., Ojo, S. M., Balogun, A. A., & Asaolu, A. A. (2021). Capital market performance and macroeconomic dynamics in Nigeria. FUOYE Journal of Finance and Contemporary Issues, 1(1), 29–37.',
         'Fatouros, G., Makridis, G., Kotios, D., Soldatos, J., Filippakis, M., & Kyriazis, D. (2023). DeepVaR: A framework for portfolio risk assessment leveraging probabilistic deep neural networks. Digital Finance, 5(1), 29–56.',
-        'Ferrari, D., Paterlini, S., Rigamonti, A., & Weissensteiner, A. (2024). Smoothed semicovariance estimation for portfolio selection. Annals of Operations Research. Advance online publication. https://doi.org/10.1007/s10479-024-06043-z',
+        'Ferrari, D., Paterlini, S., Rigamonti, A., & Weissensteiner, A. (2026). Smoothed semicovariance estimation for portfolio selection. Annals of Operations Research, 357(1), 565–604. https://doi.org/10.1007/s10479-024-06043-z',
         'Gu, S., Kelly, B., & Xiu, D. (2020). Empirical asset pricing via machine learning. The Review of Financial Studies, 33(5), 2223–2273. https://doi.org/10.1093/rfs/hhz113',
         'He, W. (2022). An empirical research based on Markowitz\'s portfolio theory. World Scientific Research Journal, 8(3), 221–227. https://doi.org/10.6911/WSRJ.202203_8(3).0028',
         'Hsiao, Y.-Y. (2025). A comprehensive survey of modern portfolio optimization: From traditional risk analysis to advanced analytics and machine learning approaches. Advances in Economics, Management and Political Sciences, 166, 189–194. https://doi.org/10.54254/2754-1169/2025.21140',
@@ -1062,7 +1063,7 @@ def generate_complete_thesis_docx(output_path="Abdulameen_Complete_Thesis_Chapte
         'Ślusarczyk, D., & Ślepaczuk, R. (2025). Optimal Markowitz portfolio using returns forecasted with time series and machine learning models. Journal of Big Data, 12, Article 127. https://doi.org/10.1186/s40537-025-01164-z',
         'Sortino, F. A., & Price, L. N. (1994). Performance measurement in a downside risk framework. The Journal of Investing, 3(3), 59–64. https://doi.org/10.3905/joi.3.3.59',
         'Sulaiman, L. A., Adejayan, A. O., & Ilori, O. O. (2023). Capital Market Development and Economic Growth of West African Countries. Nigerian Journal of Banking and Financial Issues, 9(1), 117–125.',
-        'Tjiwidjaja, H. (2025). Optimization of Investment Portfolio Returns Through an Integrated Risk Management Approach. STIE Ganesha Research Papers, 853–863.',
+        'Tjiwidjaja, H. (2025). Optimization of investment portfolio returns through an integrated risk management approach. The Journal of Academic Science, 2(3), 853–863. https://doi.org/10.59613/avhndf66',
         'Uzoaga, G. A., Adenomon, M. O., Nweze, N. O., & Maijama, B. (2025a). Modelling and predicting stock prices of Nigerian Stock Exchange using some machine learning techniques and time series model. Science World Journal, 20(2), 510–515. https://dx.doi.org/10.4314/swj.v20i2.9',
         'Uzoaga, G. A., Adenomon, M. O., Nweze, N. O., & Maijamaa, B. (2025b). Predictive machine learning methods for stock returns among emerging economies in Africa. Science World Journal, 20(3), 941–947. https://dx.doi.org/10.4314/swj.v20i3.3',
         'Wahid, A. J., Riaman, & Sukono. (2025). A Systematic Literature Review on Mean-CVaR Based Financial Asset Portfolio Weight Allocation Using K-Means Clustering. CAUCHY – Jurnal Matematika Murni dan Aplikasi, 10(2), 1069–1091. https://doi.org/10.18860/cauchy.v10i2.36590',

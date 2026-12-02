@@ -264,24 +264,36 @@ def run_portfolio_backtests(transaction_cost_rate=0.0075):
         w_curr = gross_growth / np.sum(gross_growth)
         w_buy_hold[t, :] = w_curr
         
-    # Run rolling optimization
-    hist_returns_window = actual_ret.values # Rolling window
+    # Load full historical returns (train + test) for expanding scenario window
+    from src.data_processing import load_and_preprocess_data
+    clean_returns_path = 'output/tables/ngx_clean_weekly_returns.csv'
+    if os.path.exists(clean_returns_path):
+        full_returns_df = pd.read_csv(clean_returns_path, index_col=0, parse_dates=True)
+    else:
+        _, full_returns_df, _ = load_and_preprocess_data()
+        full_returns_df.to_csv(clean_returns_path)
+    full_returns_aligned = full_returns_df[tickers].dropna()
     
     for t in range(T_test):
+        test_date = actual_ret.index[t]
+        hist_scenario = full_returns_aligned[full_returns_aligned.index < test_date].values
+        if len(hist_scenario) < 52:
+            hist_scenario = full_returns_aligned.iloc[:573].values  # fallback to train set
+
         # 1. RF-CVaR
         mu_rf = rf_pred.iloc[t].values
-        w_rf[t, :] = solve_mean_cvar(mu_rf, hist_returns_window, alpha=0.95)
+        w_rf[t, :] = solve_mean_cvar(mu_rf, hist_scenario, alpha=0.95)
         
         # 2. XGB-CVaR
         mu_xgb = xgb_pred.iloc[t].values
-        w_xgb[t, :] = solve_mean_cvar(mu_xgb, hist_returns_window, alpha=0.95)
+        w_xgb[t, :] = solve_mean_cvar(mu_xgb, hist_scenario, alpha=0.95)
         
         # 3. Historical CVaR
-        mu_hist = np.mean(hist_returns_window, axis=0)
-        w_hist_cvar[t, :] = solve_mean_cvar(mu_hist, hist_returns_window, alpha=0.95)
+        mu_hist = np.mean(hist_scenario, axis=0)
+        w_hist_cvar[t, :] = solve_mean_cvar(mu_hist, hist_scenario, alpha=0.95)
         
         # 4. Mean-Variance (MVO)
-        cov_mat = np.cov(hist_returns_window, rowvar=False) + np.eye(N) * 1e-6
+        cov_mat = np.cov(hist_scenario, rowvar=False) + np.eye(N) * 1e-6
         w_mvo[t, :] = solve_mean_variance(mu_rf, cov_mat)
         
     strategies = {
@@ -342,6 +354,10 @@ def run_portfolio_backtests(transaction_cost_rate=0.0075):
         drawdown = (cum_ret - peak) / (peak + 1e-10)
         mdd = np.min(drawdown)
         
+        # Certainty Equivalent Return (CER): mu_p - (gamma/2) * sigma_p^2
+        cer_gamma = 3.0
+        cer = mean_ret - (cer_gamma / 2.0) * (volatility ** 2)
+        
         # Average Turnover (excluding week 0 entry for display if passive)
         avg_turnover = np.mean(turnover[1:]) if is_buy_hold else np.mean(turnover)
         
@@ -351,6 +367,7 @@ def run_portfolio_backtests(transaction_cost_rate=0.0075):
             'Annualized Volatility (%)': volatility * 100,
             'Sharpe Ratio': sharpe,
             'Sortino Ratio': sortino,
+            'CER (%)': cer * 100,
             'VaR (95%) (%)': var_95 * 100,
             'CVaR (95%) (%)': cvar_95 * 100,
             'Max Drawdown (%)': mdd * 100,

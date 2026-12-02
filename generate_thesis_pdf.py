@@ -36,18 +36,21 @@ def add_page_number_overlay(pdf_path):
 
 def compile_complete_thesis_pdf():
     """
-    Standard Reproduction Compilation Pipeline:
-    - Uses 'Abdulameen Chapter 1 -3.pdf' (derived directly from Word 'Abdulameen Chapter 1 -3.docx') as the default input for Chapters 1-3.
-    - Generates Chapters 4-5 & References via ReportLab ('output/pdf/Chapters_4_and_5.pdf').
-    - Merges Chapters 1-3 + Chapters 4-5 into 'Abdulameen_Complete_Thesis_Chapters_1_5.pdf'.
-    - Stamps bottom-centered page numbers across all pages.
+    Fallback PDF compilation helper when Word COM is not used for full DOCX export.
+    Merges an exported Chapters 1-3 PDF ('output/pdf/Chapters_1_to_3.pdf' or
+    'Abdulameen Chapter 1 -3.pdf') with ReportLab-generated Chapters 4-5
+    ('output/pdf/Chapters_4_and_5.pdf') into 'Abdulameen_Complete_Thesis_Chapters_1_5.pdf'.
     """
-    ch1_3_path = "Abdulameen Chapter 1 -3.pdf"
+    ch1_3_candidates = ["output/pdf/Chapters_1_to_3.pdf", "Abdulameen Chapter 1 -3.pdf"]
+    ch1_3_path = next((p for p in ch1_3_candidates if os.path.exists(p)), None)
     ch4_5_path = "output/pdf/Chapters_4_and_5.pdf"
     output_pdf_path = "Abdulameen_Complete_Thesis_Chapters_1_5.pdf"
     
-    if not os.path.exists(ch1_3_path):
-        raise FileNotFoundError(f"Source file not found: {ch1_3_path}")
+    if ch1_3_path is None:
+        raise FileNotFoundError(
+            "Pre-exported Chapters 1-3 PDF not found. Run 'python export_and_compile_thesis.py' "
+            "to compile directly from 'Abdulameen Chapter 1 -3.docx'."
+        )
 
     # 1. Generate Chapters 4 & 5 PDF
     generate_chapters_pdf(ch4_5_path)

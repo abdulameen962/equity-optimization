@@ -46,7 +46,8 @@ def tune_hyperparameters_time_series(master_feat, feature_cols, train_end_date='
     # 1. Random Forest Grid Search
     rf_grid = {
         'n_estimators': [50, 100],
-        'max_depth': [3, 5, 7]
+        'max_depth': [3, 5, 7],
+        'min_samples_split': [2, 5, 10]
     }
     rf_cv = GridSearchCV(
         estimator=RandomForestRegressor(random_state=42, n_jobs=-1),
@@ -62,7 +63,8 @@ def tune_hyperparameters_time_series(master_feat, feature_cols, train_end_date='
     xgb_grid = {
         'n_estimators': [50, 100],
         'max_depth': [3, 4, 5],
-        'learning_rate': [0.01, 0.03, 0.05]
+        'learning_rate': [0.01, 0.03, 0.05],
+        'gamma': [0, 0.1, 0.3]
     }
     xgb_cv = GridSearchCV(
         estimator=XGBRegressor(random_state=42, n_jobs=-1),
