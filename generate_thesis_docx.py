@@ -733,7 +733,7 @@ def generate_complete_thesis_docx(output_path="Abdulameen_Complete_Thesis_Chapte
         "Jobson and Korkie (1981) test with Memmel (2003) correction, the Ledoit and Wolf (2008) circular block bootstrap, and the non-parametric Wilcoxon (1945) "
         "signed-rank test. To rigorously control for multiple testing error inflation across all 18 pairwise comparisons, the Benjamini–Hochberg (1995) False Discovery "
         "Rate (FDR) procedure was applied. After FDR correction, Historical-CVaR significantly outperforms XGB-CVaR under both "
-        "institutional (q = 0.015) and retail (q = 0.000) fees, and MVO significantly underperforms 1/N under retail fees (q = 0.015; institutional q = 0.182). "
+        "institutional fees (q = 0.015) and retail fees (q = 0.000), and MVO significantly underperforms 1/N under retail fees (q = 0.015), though not under institutional fees (q = 0.182). "
         "Economically, both CVaR specifications outperform unconstrained MVO across all fee tiers (Tables 4.4–4.5b), while Table 4.6 benchmarks MVO directly "
         "against naive 1/N equal weighting to formally test whether classical mean-variance optimization can even surpass naive diversification under fat-tailed emerging market dynamics.",
         'body'
