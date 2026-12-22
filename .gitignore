@@ -59,3 +59,10 @@ output/pdf/orig_backup.pdf
 output/pdf/Word_Direct_Export.pdf
 *_backup.docx
 project/
+
+# Local thesis document build scripts & intermediate PDFs (kept local only)
+export_and_compile_thesis.py
+generate_thesis_docx.py
+generate_thesis_pdf.py
+src/generate_chapters.py
+output/pdf/

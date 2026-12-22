@@ -10,26 +10,18 @@ An empirical quantitative finance pipeline evaluating non-linear machine learnin
 
 ## Pipeline Entry Point
 
-Run the end-to-end empirical and document compilation pipeline:
+Run the end-to-end quantitative research pipeline:
 
 ```bash
 uv run python main.py
 ```
 
-`main.py` executes six sequential stages:
+`main.py` executes four sequential stages:
 
 1. **Data Preprocessing and Non-Normality Diagnostics** (`src/data_processing.py`) — Aligns 28 constituent equities onto a unified weekly calendar, computes logarithmic returns, runs Jarque-Bera, Shapiro-Wilk, and Augmented Dickey-Fuller tests, and generates the 28x28 correlation heatmap.
 2. **Technical Feature Engineering** (`src/feature_engineering.py`) — Constructs 13 price/volume technical indicators (MACD, PPO, RSI, Stochastic %K, Lag 1–4 returns, SMA, ADX, Wilder's Parabolic SAR, ATR, and OBV) and drops the initial 30-week indicator warm-up period.
 3. **Walk-Forward ML Forecasting** (`src/ml_models.py`) — Tunes Random Forest and XGBoost via 5-fold `TimeSeriesSplit` cross-validation on 2010–2020 data, then runs quarterly-refit expanding-window walk-forward forecasting across 2021–2025 with `MinMaxScaler` fit strictly inside each training window. Evaluates RMSE, MAE, R², Directional Accuracy, and Diebold-Mariano tests with Newey-West HAC variance.
 4. **Mean-CVaR Optimization and Statistical Testing** (`src/portfolio_optimization.py`) — Solves the Rockafellar-Uryasev linear programming Mean-CVaR formulation and Markowitz Mean-Variance Optimization (MVO) across expanding historical return scenarios under three transaction fee tiers (0.00% gross, 0.75% institutional PFA, 1.50% retail), followed by Jobson-Korkie-Memmel, Ledoit-Wolf circular block bootstrap, Wilcoxon signed-rank, and Benjamini-Hochberg FDR tests.
-5. **ReportLab Chapters 4 & 5 Generation** (`src/generate_chapters.py`) — Builds `output/pdf/Chapters_4_and_5.pdf` directly from the generated tables and figures.
-6. **Complete Thesis Compilation** (`export_and_compile_thesis.py`) — Merges `Abdulameen Chapter 1 -3.docx` with generated Chapters 4–5 and references into `Abdulameen_Complete_Thesis_Chapters_1_5.docx`, exports to PDF via Word COM, and stamps front-matter Roman numerals (`ii`–`xiv`) and body Arabic page numbers into `Abdulameen_Complete_Thesis_Chapters_1_5.pdf`.
-
-To recompile only the Word and PDF thesis documents from existing `output/tables/` and `output/figures/`:
-
-```bash
-uv run python export_and_compile_thesis.py
-```
 
 ---
 
@@ -110,12 +102,9 @@ All summary tables below reflect outputs stored in `output/tables/`. Risk-free r
 equity-optimization/
 ├── main.py                                     # End-to-end quantitative pipeline entry point
 ├── categorize_data.py                          # Partitions raw CSVs into valid_from_2010 and excluded_post_2010
-├── generate_thesis_docx.py                     # Builds unified thesis DOCX (Chapters 1-5 + References)
-├── generate_thesis_pdf.py                      # Fallback PDF merger and page numbering utility
-├── export_and_compile_thesis.py                # Word COM exporter and full thesis PDF compiler
-├── Abdulameen Chapter 1 -3.docx                # Word source document for Chapters 1-3
-├── Abdulameen_Complete_Thesis_Chapters_1_5.docx# Unified Word manuscript (Chapters 1-5 + References)
-├── Abdulameen_Complete_Thesis_Chapters_1_5.pdf # Final compiled thesis PDF
+├── Abdulameen Chapter 1 -3.docx                # Thesis Chapters 1-3 manuscript
+├── Abdulameen_Complete_Thesis_Chapters_1_5.docx# Complete thesis manuscript (Chapters 1-5 + References)
+├── Abdulameen_Complete_Thesis_Chapters_1_5.pdf # Complete thesis PDF
 ├── pyproject.toml                              # Project dependencies
 ├── uv.lock                                     # Locked dependency versions
 ├── README.md
@@ -126,11 +115,9 @@ equity-optimization/
 │   ├── data_processing.py                      # Calendar alignment, log returns, JB/SW/ADF diagnostics
 │   ├── feature_engineering.py                  # 13 technical indicators and warm-up filtering
 │   ├── ml_models.py                            # TimeSeriesSplit CV tuning & walk-forward RF/XGBoost
-│   ├── portfolio_optimization.py               # Mean-CVaR LP solver, MVO, fee sensitivity & inference tests
-│   └── generate_chapters.py                    # Standalone ReportLab Chapters 4 & 5 PDF generator
+│   └── portfolio_optimization.py               # Mean-CVaR LP solver, MVO, fee sensitivity & inference tests
 └── output/
     ├── figures/                                # Correlation heatmap, feature importance, equity curves
     ├── processed_features/                     # Per-asset indicator matrices
-    ├── tables/                                 # Empirical CSV tables
-    └── pdf/                                    # Standalone Chapters_4_and_5.pdf
+    └── tables/                                 # Empirical CSV tables
 ```
